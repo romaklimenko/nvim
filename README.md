@@ -31,6 +31,11 @@ When installed through the dotfiles submodule, the configuration link picks up
 edits immediately. Restart existing Neovim sessions after plugin or mapping changes.
 Treesitter stays on its `master` configuration API. The lockfile pins plugin versions. Use `:Lazy update` only when intentionally upgrading.
 
+The `master` branch of nvim-treesitter officially supports Neovim 0.10 and 0.11 only.
+On Neovim 0.12, its Markdown code-block highlighting fails with
+`attempt to call method 'range' (a nil value)`. `lua/plugins/treesitter.lua`
+includes a small compatibility fix, so this configuration also works on 0.12.
+
 ### macOS installation
 
 Install prerequisites with `brew install neovim ripgrep` and, if needed,
@@ -254,11 +259,14 @@ nvim --headless -u NONE -i NONE -l tests/keymaps.lua
 nvim --headless -u NONE -i NONE -l tests/terminal.lua
 nvim --headless -u NONE -i NONE -l tests/explorer.lua
 nvim --headless -u NONE -i NONE -l tests/workflow.lua
+nvim --headless -u NONE -i NONE -l tests/treesitter.lua
 ```
 
 The workflow tests use a separate Neovim process and real input events. They check
 multicursor edits with Danish text, undo/redo, literal searches, safe tab closing,
 and Telescope's Enter behavior. They do not modify user files.
+The Treesitter test parses a Markdown file with a code block, which failed on
+Neovim 0.12 before the compatibility fix.
 Set `NVIM_TEST_PLUGINS` to test against a different installed lazy.nvim plugin directory.
 
 The other checks cover platform/style selection, terminal reuse and shell fallbacks,
