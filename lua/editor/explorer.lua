@@ -5,8 +5,9 @@ function M.setup()
   vim.g.netrw_banner = 0
   vim.g.netrw_liststyle = 3
   vim.g.netrw_keepdir = 1
-  -- Like the file picker, opening a file creates a tab and leaves edits intact.
-  vim.g.netrw_browse_split = 3
+  -- Open files in the window you came from, so the sidebar stays open and keeps
+  -- its expanded folders. Unsaved edits stay in a hidden buffer.
+  vim.g.netrw_browse_split = 4
   vim.cmd("runtime plugin/netrwPlugin.vim")
   -- Keep `nvim directory` owned by the startup Telescope picker. Explicit
   -- explorer commands still work without netrw's automatic directory takeover.

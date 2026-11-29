@@ -234,7 +234,8 @@ Terminal mode also accepts Ctrl+Space to return to normal mode when forwarded.
 ### Explorer and terminal
 
 Space e opens a project tree using Neovim's built-in netrw. Enter expands a
-folder or opens a file in a new tab. Repeat Space e to hide the sidebar.
+folder or opens a file in the editor window next to the sidebar. The sidebar
+stays open and keeps its expanded folders. Repeat Space e to hide it.
 
 Space t t opens a bottom terminal, hides it, or shows the same running shell.
 Ctrl+æ performs the same action, including from terminal input, when forwarded.

@@ -32,13 +32,18 @@ local ok, err = xpcall(function()
   equal(true, vim.bo[buf].modified, "Opening preserves unsaved flag")
   assert(vim.fn.search("blåbær.txt", "w") > 0, "Danish file appears in explorer")
 
-  -- Exercise netrw's real Enter mapping, including the new-tab behavior.
+  -- Exercise netrw's real Enter mapping: the file opens in the editor window
+  -- and the sidebar stays open.
+  local sidebar_win = vim.api.nvim_get_current_win()
   vim.api.nvim_feedkeys(vim.keycode("<CR>"), "xt", false)
   equal("blåbær.txt", vim.fn.expand("%:t"), "Enter opens the selected Danish file")
-  equal(2, #vim.api.nvim_list_tabpages(), "Explorer opens files in a new tab")
+  equal(1, #vim.api.nvim_list_tabpages(), "Explorer opens files in the same tab")
+  equal(win, vim.api.nvim_get_current_win(), "The file opens in the editor window")
+  equal(2, #vim.api.nvim_tabpage_list_wins(0), "The sidebar stays open after opening a file")
+  equal("netrw", vim.bo[vim.api.nvim_win_get_buf(sidebar_win)].filetype, "The sidebar still shows the explorer")
   equal({ "unsaved æøå" }, vim.api.nvim_buf_get_lines(buf, 0, -1, false), "Opening a file preserves edits")
   equal(true, vim.bo[buf].modified, "Opening a file keeps the unsaved flag")
-  vim.cmd.tabclose()
+  vim.api.nvim_win_set_buf(win, buf)
 
   explorer.toggle(root)
   equal(1, #vim.api.nvim_tabpage_list_wins(0), "Repeated toggle hides sidebar")
