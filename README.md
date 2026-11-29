@@ -12,7 +12,7 @@ Press Space in normal mode and pause to see available shortcuts.
 - **Tabs:** Enter opens file results in a tab. The first file reuses an empty tab.
 - **Multiple cursors:** select the next occurrence or every match, including Danish text.
 - **Git:** changed-file list with diff previews, gutter signs, and hunk navigation.
-- **Editing:** platform-appropriate save/undo/redo aliases, highlighted search, persistent undo history, and left/right movement that wraps to the next or previous line.
+- **Editing:** platform-appropriate save/undo/redo aliases, highlighted search, persistent undo history, yank and paste through the system clipboard, and left/right movement that wraps to the next or previous line.
 - **Theme:** onedark.nvim with the existing deep style.
 - **Languages:** Treesitter highlighting and Mason-managed Python/Rust language servers.
 - **Discovery:** which-key menus and a searchable list of keyboard shortcuts.
