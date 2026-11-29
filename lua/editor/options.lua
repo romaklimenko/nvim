@@ -18,6 +18,7 @@ function M.setup()
   o.incsearch = true
   o.hlsearch = true
   o.undofile = true
+  o.whichwrap:append("<,>,[,],h,l")
 
   -- Open telescope when starting in a directory
   vim.api.nvim_create_autocmd("VimEnter", {
