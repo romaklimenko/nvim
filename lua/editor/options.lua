@@ -20,6 +20,8 @@ function M.setup()
   o.undofile = true
   o.whichwrap:append("<,>,[,],h,l")
   o.clipboard = "unnamedplus"
+  o.wrap = true
+  o.linebreak = true
 
   -- Open telescope when starting in a directory
   vim.api.nvim_create_autocmd("VimEnter", {
