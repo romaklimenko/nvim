@@ -102,7 +102,9 @@ function M.setup()
 
   map("n", "<leader>fp", commands, "Search commands")
   map("n", "<leader>ff", find_files, "Find project files")
-  map("n", "<leader>fa", picker("find_files", { no_ignore = true }), "Find files including gitignored")
+  -- Show dotfiles too, so gitignored files such as .env appear.
+  local all_files = picker("find_files", { hidden = true, no_ignore = true })
+  map("n", "<leader>fa", all_files, "Find files including hidden and gitignored")
   map("n", "<leader>fg", search_project, "Search project text")
   map("n", "<leader>fb", picker("buffers"), "Find open buffers")
   map("n", "<leader>fl", picker("current_buffer_fuzzy_find"), "Find lines in this file")

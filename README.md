@@ -211,7 +211,7 @@ for the selected file, following Telescope's default behavior.
 | Keys | Action |
 | --- | --- |
 | Space e | Toggle the built-in netrw project explorer |
-| Space f a | Find files including gitignored files |
+| Space f a | Find files including hidden and gitignored files, such as `.env` |
 | Space f b | Find open buffers |
 | Space f h | Search help |
 | Space f m | Format with the attached language server |
