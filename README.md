@@ -13,7 +13,7 @@ Press Space in normal mode and pause to see available shortcuts.
 - **Multiple cursors:** select the next occurrence or every match, including Danish text.
 - **Git:** changed-file list with diff previews, gutter signs, and hunk navigation.
 - **Editing:** platform-appropriate save/undo/redo aliases, highlighted search, persistent undo history, yank and paste through the system clipboard, long lines wrapped at word boundaries, and left/right movement that wraps to the next or previous line.
-- **Theme:** onedark.nvim with the existing deep style.
+- **Theme:** Carbonfox from nightfox.nvim. It matches the `Carbonfox` theme in Ghostty, so the editor and the terminal share one background color.
 - **Languages:** Treesitter highlighting and Mason-managed Python/Rust language servers.
 - **Discovery:** which-key menus and a searchable list of keyboard shortcuts.
 
