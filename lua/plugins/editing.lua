@@ -95,31 +95,13 @@ return {
     end,
   },
   {
-    "lewis6991/gitsigns.nvim",
-    opts = {
-      on_attach = function(buf)
-        local gs = require("gitsigns")
-        local function map(key, action, description)
-          vim.keymap.set("n", key, action, { buffer = buf, desc = description })
-        end
-        map("<leader>gh", gs.preview_hunk, "Preview change under cursor")
-        map("<leader>gn", function()
-          gs.nav_hunk("next")
-        end, "Next Git change")
-        map("<leader>gp", function()
-          gs.nav_hunk("prev")
-        end, "Previous Git change")
-      end,
-    },
-  },
-  {
     "folke/which-key.nvim",
     event = "VeryLazy",
     opts = {
       delay = 300,
       spec = {
         { "<leader>f", group = "Find and format" },
-        { "<leader>g", group = "Git changes" },
+        { "<leader>g", group = "Git" },
         { "<leader>m", group = "Multiple cursors", mode = { "n", "x" } },
         { "<leader>t", group = "Tabs and terminals" },
         { "<leader>u", group = "Display" },

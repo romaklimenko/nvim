@@ -12,6 +12,7 @@ Press Space in normal mode and pause to see available shortcuts.
 - **Tabs:** Enter opens file results in a tab. The first file reuses an empty tab.
 - **Multiple cursors:** select the next occurrence or every match, including Danish text.
 - **Git:** changed-file list with diff previews, gutter signs, and hunk navigation.
+  vim-fugitive adds a status window for staging and committing, plus blame, file history, and side-by-side diffs.
 - **Editing:** platform-appropriate save/undo/redo aliases, highlighted search, persistent undo history, yank and paste through the system clipboard, long lines wrapped at word boundaries, and left/right movement that wraps to the next or previous line.
 - **Theme:** Carbonfox from nightfox.nvim, with a black background (`#000000`) to match Ghostty's Catthode theme.
 - **Languages:** Treesitter highlighting and Mason-managed Python/Rust language servers.
@@ -206,6 +207,44 @@ for the selected file, following Telescope's default behavior.
 - Space g n / Space g p: next / previous change.
 - Gutter signs show changed lines in Git-tracked files.
 
+### Stage, commit, and review history with Fugitive
+
+[vim-fugitive](https://github.com/tpope/vim-fugitive) adds the `:Git` command.
+`:Git` runs any Git command inside Neovim, such as `:Git push`, `:Git pull`,
+or `:Git switch -c new-branch`. The Space g keys open the views you use most:
+
+| Keys | Action |
+| --- | --- |
+| Space g s | Open the Git status window below the file |
+| Space g c | Commit the staged changes |
+| Space g d | Compare this file with its staged version, side by side |
+| Space g b | Show the commit that last changed each line |
+| Space g l | List the commits that changed this file |
+
+To commit a change:
+
+1. Press Space g s. The status window lists untracked, unstaged, and staged files.
+2. Move to a file and press `s` to stage it. `u` unstages it, and `-` toggles
+   between the two. `=` shows the file's changes inline, and a second `=` hides them.
+3. Press `cc` in the status window, or Space g c anywhere. The commit message
+   opens in a split.
+4. Type the message, press Space s to save it, then press Space q to close the
+   window. Closing the saved message makes the commit. If you close the message
+   without saving, Git cancels the commit and your changes stay staged.
+
+Press `g?` in any Fugitive window to see its keys, and `gq` to close it. In the
+history and blame windows, Enter opens the commit under the cursor.
+
+Space g d puts the staged version on the left and your file on the right.
+If nothing is staged, the left side matches the last commit. The cursor starts
+on the left side. Press Space w x there to close it and go back to your file.
+
+Push and pull have no Space shortcut, because Space g P would be one Shift away
+from Space g p. Type `:Git push` or `:Git pull` instead.
+
+F6 and Space g s both list changed files. Use F6 to preview diffs and open
+files in tabs. Use Space g s to stage and commit.
+
 ### Other Space menus
 
 | Keys | Action |
@@ -261,6 +300,7 @@ nvim --headless -u NONE -i NONE -l tests/terminal.lua
 nvim --headless -u NONE -i NONE -l tests/explorer.lua
 nvim --headless -u NONE -i NONE -l tests/workflow.lua
 nvim --headless -u NONE -i NONE -l tests/treesitter.lua
+nvim --headless -u NONE -i NONE -l tests/git.lua
 ```
 
 The workflow tests use a separate Neovim process and real input events. They check
@@ -268,6 +308,8 @@ multicursor edits with Danish text, undo/redo, literal searches, safe tab closin
 and Telescope's Enter behavior. They do not modify user files.
 The Treesitter test parses a Markdown file with a code block, which failed on
 Neovim 0.12 before the compatibility fix.
+The Git test creates a throwaway repository and ignores your Git configuration.
+It presses the Space g keys to stage, commit, show history, blame, and diff.
 Set `NVIM_TEST_PLUGINS` to test against a different installed lazy.nvim plugin directory.
 
 The other checks cover platform/style selection, terminal reuse and shell fallbacks,

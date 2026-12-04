@@ -23,6 +23,7 @@ function M.setup()
     { import = "plugins.mason" },
     { import = "plugins.lsp" },
     { import = "plugins.editing" },
+    { import = "plugins.git" },
   }, {
     ui = {
       border = "rounded",
