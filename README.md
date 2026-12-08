@@ -94,6 +94,7 @@ sequences start in normal mode. Press Escape first when typing text.
 | Select word, then next match | Cmd+D, repeated | Ctrl+D, repeated | Space m n |
 | Select every occurrence | Cmd+Shift+L | Ctrl+Shift+L | Space m a or F7 |
 | Undo / redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Y | u / Ctrl+R |
+| Move line or selection up / down | Option+Up / Option+Down | Alt+Up / Alt+Down | `:move -2` / `:move +1` in normal mode |
 | Save | Cmd+S | Ctrl+S | Space s |
 | Close current tab | Cmd+W | Ctrl+W | Space x |
 | Next / previous tab | Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab | Tab / Shift+Tab in normal mode, or F8 / Shift+F8 |
@@ -119,6 +120,12 @@ turn both Option keys into Alt/Meta merely to make editor shortcuts work.
 No required shortcut uses Option/AltGr, brackets, or Ctrl plus a Danish letter;
 Ctrl+æ is an optional alias. Plain æ, ø, and å remain ordinary text.
 On laptop keyboards, function keys may require Fn.
+
+Option+Up and Option+Down move lines only if the terminal sends Option as Alt.
+In Ghostty, `macos-option-as-alt = left` turns the left Option key into Alt and
+keeps the right one for Danish symbols. Moving stops at the first and last line,
+and Neovim stays in the mode you were in, so you can keep typing or keep the
+selection and move it again.
 
 Only in VS Code Ctrl style: Ctrl+W replaces the window prefix, Ctrl+D/F replace
 scrolling, Ctrl+Z undoes instead of suspending, and insert-mode Ctrl+P opens
@@ -304,8 +311,8 @@ nvim --headless -u NONE -i NONE -l tests/git.lua
 ```
 
 The workflow tests use a separate Neovim process and real input events. They check
-multicursor edits with Danish text, undo/redo, literal searches, safe tab closing,
-and Telescope's Enter behavior. They do not modify user files.
+multicursor edits with Danish text, undo/redo, moving lines, literal searches,
+safe tab closing, and Telescope's Enter behavior. They do not modify user files.
 The Treesitter test parses a Markdown file with a code block, which failed on
 Neovim 0.12 before the compatibility fix.
 The Git test creates a throwaway repository and ignores your Git configuration.

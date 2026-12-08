@@ -113,6 +113,10 @@ local ok, err = xpcall(function()
     equal("<C-r>", mapping("<D-S-z>").rhs, "Cmd+Shift+Z uses native redo")
     equal("<cmd>tabnext<cr>", mapping("<C-Tab>").rhs, "Ctrl+Tab always changes tab")
     equal("<cmd>tabprevious<cr>", mapping("<C-S-Tab>").rhs, "Ctrl+Shift+Tab changes previous tab")
+    for _, mode in ipairs({ "n", "i", "x" }) do
+      assert(next(mapping("<A-Up>", mode)), label .. " Alt+Up moves lines in " .. mode)
+      assert(next(mapping("<A-Down>", mode)), label .. " Alt+Down moves lines in " .. mode)
+    end
 
     local root = require("editor.keymaps").project_root()
     equal(root, invoke("<D-p>", "find_files").cwd, "Cmd+P uses project root")

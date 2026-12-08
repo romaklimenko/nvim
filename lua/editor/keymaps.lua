@@ -77,6 +77,13 @@ function M.setup()
   familiar("x", "<C-y>", "<D-S-z>", "<Esc><C-r>", "Redo")
   familiar("i", "<C-y>", "<D-S-z>", "<C-o><C-r>", "Redo")
 
+  -- VS Code's Alt+Up/Down. Arrows, because tmux setups often take Alt+J/K.
+  -- silent! stops quietly at the first or last line instead of showing E16.
+  map({ "n", "i" }, "<A-Up>", "<cmd>silent! move .-2<cr>", "Move line up")
+  map({ "n", "i" }, "<A-Down>", "<cmd>silent! move .+1<cr>", "Move line down")
+  map("x", "<A-Up>", ":<C-u>silent! '<,'>move '<-2<cr>gv", "Move selected lines up")
+  map("x", "<A-Down>", ":<C-u>silent! '<,'>move '>+1<cr>gv", "Move selected lines down")
+
   familiar(editing_modes, "<C-w>", "<D-w>", M.close_tab, "Close tab (keep unsaved changes)")
   map(editing_modes, "<C-Tab>", "<cmd>tabnext<cr>", "Next tab")
   map(editing_modes, "<C-S-Tab>", "<cmd>tabprevious<cr>", "Previous tab")
