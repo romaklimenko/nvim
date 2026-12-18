@@ -24,6 +24,7 @@ function M.setup()
     { import = "plugins.lsp" },
     { import = "plugins.editing" },
     { import = "plugins.git" },
+    { import = "plugins.yazi" },
   }, {
     ui = {
       border = "rounded",

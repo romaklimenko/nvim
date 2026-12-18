@@ -15,21 +15,9 @@ return {
           return
         end
         local picker = action_state.get_current_picker(prompt_bufnr)
-        local win = picker.original_win_id
-        local buf = vim.api.nvim_win_get_buf(win)
-        local name = vim.api.nvim_buf_get_name(buf)
-        local normal_windows = vim.tbl_filter(function(window)
-          return vim.api.nvim_win_get_config(window).relative == ""
-        end, vim.api.nvim_tabpage_list_wins(vim.api.nvim_win_get_tabpage(win)))
-        local empty = #normal_windows == 1
-          and not vim.bo[buf].modified
-          and vim.bo[buf].buftype == ""
-          and (name == "" or vim.fn.isdirectory(name) == 1)
-          and vim.api.nvim_buf_line_count(buf) == 1
-          and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
 
         -- Reuse an empty tab. Never close another tab after a delayed callback.
-        if empty then
+        if require("editor.tabs").is_empty(picker.original_win_id) then
           actions.select_default(prompt_bufnr)
         else
           actions.select_tab(prompt_bufnr)

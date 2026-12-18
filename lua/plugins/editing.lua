@@ -106,6 +106,7 @@ return {
         { "<leader>t", group = "Tabs and terminals" },
         { "<leader>u", group = "Display" },
         { "<leader>w", group = "Windows and splits" },
+        { "<leader>y", group = "Yazi file manager" },
       },
     },
   },

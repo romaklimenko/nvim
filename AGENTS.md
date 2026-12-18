@@ -7,7 +7,7 @@ Minimal Neovim configuration for Danish keyboards on Mac and Windows/Linux PCs. 
 
 ## Architecture
 - **Entry**: `init.lua` sets leader and loads modules from `lua/`
-- **Modules**: `lua/editor/options.lua` (settings), `lua/editor/keymaps.lua` (bindings), `lua/editor/terminal.lua` (cross-platform shell spawning)
+- **Modules**: `lua/editor/options.lua` (settings), `lua/editor/keymaps.lua` (bindings), `lua/editor/terminal.lua` (cross-platform shell spawning), `lua/editor/tabs.lua` (open a file in a new tab, or in an empty one, for Telescope and Yazi)
 - **Pattern**: All modules export `M.setup()` called from `init.lua` via `require("module.path").setup()`
 
 ### Terminal System

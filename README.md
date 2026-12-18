@@ -14,6 +14,7 @@ Press Space in normal mode and pause to see available shortcuts.
 - **Git:** changed-file list with diff previews, gutter signs, and hunk navigation.
   vim-fugitive adds a status window for staging and committing, plus blame, file history, and side-by-side diffs.
 - **Editing:** platform-appropriate save/undo/redo aliases, highlighted search, persistent undo history, yank and paste through the system clipboard, long lines wrapped at word boundaries, and left/right movement that wraps to the next or previous line.
+- **Files:** the Yazi file manager in a floating window. Enter opens files in tabs, the same way Telescope does.
 - **Theme:** Carbonfox from nightfox.nvim, with a black background (`#000000`) to match Ghostty's Catthode theme.
 - **Languages:** Treesitter highlighting and Mason-managed Python/Rust language servers.
 - **Discovery:** which-key menus and a searchable list of keyboard shortcuts.
@@ -75,6 +76,9 @@ and language-server data; only the configuration and lockfile are shared.
 - **Nerd Font:** use a Nerd Font in the terminal to display file icons.
 - **C compiler:** needed for Treesitter parsers. Use Visual Studio Build Tools or
   Zig on Windows, Xcode Command Line Tools on macOS, and `build-essential` on Ubuntu.
+- **Yazi:** optional, for the Space y keys. macOS: `brew install yazi`. Ubuntu and
+  Windows: see [Yazi's installation guide](https://yazi-rs.github.io/docs/installation).
+  On Windows, yazi.nvim needs Windows 11. Run `:checkhealth yazi` to check the versions.
 - **Language servers:** Mason manages pyright and rust-analyzer. Open `:Mason`
   to inspect their installation status. Server settings use Neovim’s native LSP
   configuration API, as required by the pinned mason-lspconfig v2.
@@ -257,6 +261,7 @@ files in tabs. Use Space g s to stage and commit.
 | Keys | Action |
 | --- | --- |
 | Space e | Toggle the built-in netrw project explorer |
+| Space y y | Open Yazi at the current file, as described in "Browse files with Yazi" |
 | Space f a | Find files including hidden and gitignored files, such as `.env` |
 | Space f b | Find open buffers |
 | Space f h | Search help |
@@ -290,6 +295,52 @@ macOS uses executable `$SHELL` (normally zsh), then zsh/bash/sh fallbacks;
 Windows uses pwsh, powershell, then cmd.exe. An exited toggle shell is recreated
 on the next open. Space t v and Space t s still create independent terminals.
 
+### Browse files with Yazi
+
+[Yazi](https://yazi-rs.github.io) is a file manager that runs in the terminal.
+[yazi.nvim](https://github.com/mikavilpas/yazi.nvim) opens it in a floating
+window over your files. Use it the way you use VS Code's Explorer: find a file,
+preview it, open it, or rename, copy, move and delete files. Yazi itself must be
+installed, as listed under Dependencies.
+
+| Keys | Action |
+| --- | --- |
+| Space y y | Open Yazi with the current file under the cursor |
+| Space y p | Open Yazi at the project root, the same folder F4 searches |
+| Space y r | Open Yazi again at the file you last had under the cursor |
+
+In Yazi, `j` and `k` move down and up, `l` goes into a folder, and `h` goes up
+to the parent folder. Press Enter on a file to open it. Enter works the way it
+does in Telescope: the file opens in a new tab, or in the current tab when that
+tab is empty. To open several files, select each with Space, then press Enter.
+Each file opens in its own tab. Press `q` to close Yazi without opening anything.
+
+Go into folders with `l` or the Right arrow. Yazi's own Enter picks the folder
+and closes Yazi without opening anything. The dotfiles repository maps Enter to
+go into folders, so there Enter works too.
+
+yazi.nvim adds these keys. They work only while Yazi is open in Neovim:
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+T | Open the file in a new tab |
+| Ctrl+V / Ctrl+X | Open the file in a vertical / horizontal split |
+| Ctrl+S | Search the text of the files in Yazi's folder with Telescope. With files selected, search only those |
+| Ctrl+Y | Copy the file's path relative to the project root, like VS Code's Copy Relative Path. Files outside the project keep their full path |
+| Ctrl+Q | Put the selected files in the quickfix list |
+| Tab | Move the cursor to the next file that is open in Neovim |
+| F1 | List these keys |
+
+Ctrl+G leaves terminal input mode, as in every terminal in this configuration.
+If Yazi stops reacting to keys, you probably pressed it. Press `i` to go back.
+
+Images don't preview in Yazi inside Neovim, because Neovim's terminal can't
+draw them. Run Yazi in the shell to see them.
+
+Space e and Yazi do different jobs. Space e keeps a folder tree open beside
+your code. Yazi covers the screen while you find, preview and change files,
+then gets out of the way.
+
 ### Language-server shortcuts
 
 When a server is attached: gd goes to definition, gD to declaration, gi to
@@ -308,6 +359,7 @@ nvim --headless -u NONE -i NONE -l tests/explorer.lua
 nvim --headless -u NONE -i NONE -l tests/workflow.lua
 nvim --headless -u NONE -i NONE -l tests/treesitter.lua
 nvim --headless -u NONE -i NONE -l tests/git.lua
+nvim --headless -u NONE -i NONE -l tests/yazi.lua
 ```
 
 The workflow tests use a separate Neovim process and real input events. They check
@@ -317,6 +369,9 @@ The Treesitter test parses a Markdown file with a code block, which failed on
 Neovim 0.12 before the compatibility fix.
 The Git test creates a throwaway repository and ignores your Git configuration.
 It presses the Space g keys to stage, commit, show history, blame, and diff.
+The Yazi test needs the `yazi` and `ya` commands, and skips itself without them.
+It opens a real Yazi with an empty Yazi config in a throwaway folder. It presses
+the Space y keys, and checks that Enter opens files in tabs.
 Set `NVIM_TEST_PLUGINS` to test against a different installed lazy.nvim plugin directory.
 
 The other checks cover platform/style selection, terminal reuse and shell fallbacks,
