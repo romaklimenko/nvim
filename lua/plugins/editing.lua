@@ -70,11 +70,17 @@ return {
         select_matches(false, true)
       end, "Skip next match")
       map("<leader>mj", function()
-        mc.lineAddCursor(1)
+        for _ = 1, vim.v.count1 do
+          mc.lineAddCursor(1)
+        end
       end, "Add cursor below")
       map("<leader>mk", function()
-        mc.lineAddCursor(-1)
+        for _ = 1, vim.v.count1 do
+          mc.lineAddCursor(-1)
+        end
       end, "Add cursor above")
+      vim.keymap.set("x", "I", mc.insertVisual, { desc = "Insert at start of each selected line" })
+      vim.keymap.set("x", "A", mc.appendVisual, { desc = "Append at end of each selected line" })
       map("<leader>mc", mc.clearCursors, "Clear extra cursors")
       local insert_keys = { "<D-d>", "<D-S-l>", "<F7>" }
       if shortcuts.vscode_ctrl() then

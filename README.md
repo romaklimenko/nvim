@@ -181,7 +181,9 @@ Search is case-insensitive unless the query contains an uppercase letter.
 4. Press Escape again to clear the extra cursors. Cmd+Z, Ctrl+Z in VS Code style, or normal-mode u undoes the edit.
 
 Space m s skips an occurrence. Space m j and Space m k add cursors below and
-above. Space m c clears extra cursors.
+above (and accept a count, e.g. `9` then Space m j). With lines selected in
+visual mode (`v`, `V`, or `Ctrl+V`), `I` inserts at the start of each line and
+`A` appends at the end of each line. Space m c clears extra cursors.
 
 ### Telescope
 
