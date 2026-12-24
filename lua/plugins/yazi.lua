@@ -1,12 +1,3 @@
--- Yazi, the terminal file manager, in a floating window. The yazi command must
--- be installed. Space y y opens it at the current file.
-local function open_files(files)
-  local tabs = require("editor.tabs")
-  for _, file in ipairs(files) do
-    tabs.open_file(file)
-  end
-end
-
 return {
   {
     "mikavilpas/yazi.nvim",
@@ -14,24 +5,33 @@ return {
     dependencies = { { "nvim-lua/plenary.nvim", lazy = true } },
     cmd = "Yazi",
     keys = {
-      { "<leader>yy", "<cmd>Yazi<cr>", desc = "Yazi at the current file" },
+      { "<leader>zz", "<cmd>Yazi<cr>", desc = "Yazi at the current file" },
       {
-        "<leader>yp",
+        "<leader>zp",
         function()
           require("yazi").yazi(nil, require("editor.keymaps").project_root())
         end,
         desc = "Yazi at the project root",
       },
-      { "<leader>yr", "<cmd>Yazi toggle<cr>", desc = "Yazi where you left it" },
+      { "<leader>zr", "<cmd>Yazi toggle<cr>", desc = "Yazi where you left it" },
     },
     opts = {
-      -- Enter opens files the way Telescope does: in a new tab, or in the
-      -- current tab when it is empty. Several selected files open one tab each.
-      open_file_function = function(file)
-        open_files({ file })
+      clipboard_register = "+",
+      -- A selection can include folders, especially after Ctrl+A.
+      open_file_function = function(path)
+        if vim.fn.isdirectory(path) == 0 then
+          require("yazi.openers").open_file(path)
+        end
       end,
       hooks = {
-        yazi_opened_multiple_files = open_files,
+        yazi_opened_multiple_files = function(paths)
+          local files = vim.tbl_filter(function(path)
+            return vim.fn.isdirectory(path) == 0
+          end, paths)
+          if #files > 0 then
+            require("yazi.openers").open_multiple_files(files)
+          end
+        end,
       },
       keymaps = {
         -- These two need plugins this configuration doesn't install:
@@ -40,9 +40,6 @@ return {
         open_and_pick_window = false,
       },
       integrations = {
-        -- Ctrl+Y copies paths relative to the project root, like VS Code's
-        -- Copy Relative Path, and needs no GNU realpath. Files outside the
-        -- project keep their full path.
         resolve_relative_path_implementation = function(args)
           local root = require("editor.keymaps").project_root()
           return vim.fs.relpath(root, args.selected_file) or args.selected_file

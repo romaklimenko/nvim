@@ -1,381 +1,256 @@
-# Neovim for a Danish keyboard
+# Neovim cheat sheet
 
-## Overview
+Press `Space f c` to open this page in Neovim. Search it with `/` and return to your file with `Space b`.
 
-A shared macOS, Windows, and Linux/WSL setup with familiar editing shortcuts, file tabs,
-Telescope search, and reachable Space-key menus. The leader key is Space.
-Press Space in normal mode and pause to see available shortcuts.
+Start in Normal mode. Press `Esc` to get there. Type `Space f f` one key at a time. Hold Ctrl for `Ctrl+W`, then release it before the next key. Press Enter after a command that starts with `:`, `/` or `?`.
 
-## Features
+| I want to | Keys |
+| --- | --- |
+| See the shortcut menu | Press `Space` and pause |
+| Find a file or search the project | `Space f f` or `Space f g` |
+| Switch between two files | `Space b` |
+| Find any open buffer | `Space f b` |
+| Go back after a jump, then forward | `Ctrl+O`, `Ctrl+I` |
+| Save, close the window, quit all | `Space s`, `Space q`, `Space q a` |
+| Undo, redo, repeat the last change | `u`, `Ctrl+R`, `.` |
+| Change a word or rename a code symbol | `ciw` or `grn` |
+| Copy a line to the system clipboard, then paste | `Space y y`, `Space p` |
+| Open the file manager or Git status | `Space z z` or `Space g s` |
 
-- **Search:** project files and text through Telescope, with Git-root detection.
-- **Tabs:** Enter opens file results in a tab. The first file reuses an empty tab.
-- **Multiple cursors:** select the next occurrence or every match, including Danish text.
-- **Git:** changed-file list with diff previews, gutter signs, and hunk navigation.
-  vim-fugitive adds a status window for staging and committing, plus blame, file history, and side-by-side diffs.
-- **Editing:** platform-appropriate save/undo/redo aliases, highlighted search, persistent undo history, yank and paste through the system clipboard, long lines wrapped at word boundaries, and left/right movement that wraps to the next or previous line.
-- **Files:** the Yazi file manager in a floating window. Enter opens files in tabs, the same way Telescope does.
-- **Theme:** Carbonfox from nightfox.nvim, with a black background (`#000000`) to match Ghostty's Catthode theme.
-- **Languages:** Treesitter highlighting and Mason-managed Python/Rust language servers.
-- **Discovery:** which-key menus and a searchable list of keyboard shortcuts.
+[Move](#move-around-a-file) · [Edit](#build-an-edit) · [Search](#search-and-replace) · [Clipboard](#copy-and-paste) · [Files](#find-files-and-switch-buffers) · [Splits](#arrange-windows-and-tabs) · [Quickfix](#work-through-search-results) · [Code](#navigate-code) · [Git](#review-and-commit-changes) · [Yazi](#browse-files-with-yazi) · [Terminal](#use-a-terminal) · [Setup](#install-and-check-the-setup)
 
-## Setup
+## Move around a file
 
-1. Install Neovim 0.11.3 or newer, Git, and ripgrep.
-2. Place this repository at the configuration path, or link that path to this checkout:
-   - Windows: `%LOCALAPPDATA%\nvim`
-   - macOS and Linux/WSL: `~/.config/nvim`
-3. Start Neovim. lazy.nvim installs missing plugins automatically.
-4. Restore the pinned plugin versions with `nvim --headless "+Lazy! restore" +qa`.
-5. Run `:checkhealth` to check dependencies.
+| Keys | Where you land |
+| --- | --- |
+| `h` `j` `k` `l` | Left, down, up, right. `h` and `l` stop at line boundaries |
+| `5j`, `3k` | Five lines down, three lines up. Use the relative numbers in the margin |
+| `gj`, `gk` | One screen line down or up within wrapped text |
+| `w`, `b`, `e` | Next word, previous word, end of word |
+| `W`, `B`, `E` | Same motions with whitespace as the separator. `foo.bar` counts as one word |
+| `0`, `^`, `$` | First column, first nonblank character, last character |
+| `f,`, `t,` | On the next comma, just before it. `F,` and `T,` search backward |
+| `;`, `,` | Repeat the last character search in the same or opposite direction |
+| `{`, `}`, `%` | Previous paragraph, next paragraph, matching bracket |
+| `gg`, `42G`, `G` | First line, line 42, last line |
+| `Ctrl+D`, `Ctrl+U` | Scroll half a screen down or up |
+| `Ctrl+F`, `Ctrl+B` | Scroll a screen forward or back. In this tmux setup press `Ctrl+B` twice to send it to Neovim |
+| `zz`, `zt`, `zb` | Put the current line in the middle, at the top or at the bottom of the screen |
+| `Space u n` | Toggle relative line numbers |
 
-When installed through the dotfiles submodule, the configuration link picks up
-edits immediately. Restart existing Neovim sessions after plugin or mapping changes.
-Treesitter stays on its `master` configuration API. The lockfile pins plugin versions. Use `:Lazy update` only when intentionally upgrading.
+### Return to a position
 
-The `master` branch of nvim-treesitter officially supports Neovim 0.10 and 0.11 only.
-On Neovim 0.12, its Markdown code-block highlighting fails with
-`attempt to call method 'range' (a nil value)`. `lua/plugins/treesitter.lua`
-includes a small compatibility fix, so this configuration also works on 0.12.
+- After `gd` or a search, press `Ctrl+O` to go back and `Ctrl+I` or `Tab` to go forward. Run `:jumps` to inspect this window's jump list.
+- Set a mark with `ma`. Type `'a` to go to the line or `` `a `` to go to the exact character. Use `mA` and `'A` to return from another file. Run `:marks` to list marks.
+- Press `g;` and `g,` to visit older and newer changes in this buffer. Run `:changes` to see them.
 
-### macOS installation
+## Build an edit
 
-Install prerequisites with `brew install neovim ripgrep` and, if needed,
-`xcode-select --install` for Git and the parser compiler. Use the Danish input
-source as usual; no keyboard-layout switch is required.
+Choose an operator, then give it a motion or a piece of text. For example, `ciw` means change (`c`) inside (`i`) a word (`w`). Type the replacement and press `Esc`. Move to another word and press `.` to repeat the whole edit.
 
-Keep a checkout wherever convenient and link it to the standard config path:
-
-```sh
-git clone https://github.com/romaklimenko/nvim.git ~/Developer/nvim
-mkdir -p ~/.config
-# If ~/.config/nvim already exists, move it to a backup first.
-ln -s ~/Developer/nvim ~/.config/nvim
-```
-
-On Windows, either clone directly into `$env:LOCALAPPDATA\nvim` or link that
-path to the same repository's Windows checkout. Each machine has its own plugin
-and language-server data; only the configuration and lockfile are shared.
-
-### Keyboard style
-
-- **macOS default:** Command aliases plus native Neovim Ctrl keys. Ctrl+D/F
-  scroll, Ctrl+W remains the window prefix, and insert-mode Ctrl+P completes.
-- **Windows/WSL default:** keep this repo's existing VS Code-like Ctrl aliases.
-- On either OS, set environment variable `NVIM_KEYMAP_STYLE=native` to preserve
-  native Ctrl bindings, or `NVIM_KEYMAP_STYLE=vscode` to enable the Ctrl aliases.
-  For example, `NVIM_KEYMAP_STYLE=native nvim` on Mac/WSL; in PowerShell,
-  `$env:NVIM_KEYMAP_STYLE = 'native'` before starting Neovim.
-- Command aliases and Space menus remain available in both styles. Restart
-  Neovim after changing style; re-sourcing init.lua does not remove old mappings.
-
-### Dependencies
-
-- **ripgrep:** required for project text search. Windows:
-  `winget install BurntSushi.ripgrep.MSVC`. Ubuntu/WSL: `sudo apt install ripgrep`.
-- **Nerd Font:** use a Nerd Font in the terminal to display file icons.
-- **C compiler:** needed for Treesitter parsers. Use Visual Studio Build Tools or
-  Zig on Windows, Xcode Command Line Tools on macOS, and `build-essential` on Ubuntu.
-- **Yazi:** optional, for the Space y keys. macOS: `brew install yazi`. Ubuntu and
-  Windows: see [Yazi's installation guide](https://yazi-rs.github.io/docs/installation).
-  On Windows, yazi.nvim needs Windows 11. Run `:checkhealth yazi` to check the versions.
-- **Language servers:** Mason manages pyright and rust-analyzer. Open `:Mason`
-  to inspect their installation status. Server settings use Neovim’s native LSP
-  configuration API, as required by the pinned mason-lspconfig v2.
-
-## Everyday shortcuts
-
-These operate in normal, insert, and visual modes unless noted. Space-key
-sequences start in normal mode. Press Escape first when typing text.
-
-| Action | Mac alias | Windows/VS Code style | Portable alternative |
+| Operator | With a motion | With a text object | Whole line |
 | --- | --- | --- | --- |
-| Find project files | Cmd+P | Ctrl+P | Space f f |
-| Command palette | Cmd+Shift+P | Ctrl+Shift+P | Space f p |
-| Find project text | Cmd+Shift+F | Ctrl+Shift+F | Space f g or F4 |
-| Find in this file | Cmd+F | Ctrl+F | / for native search; Space f l for line picker |
-| Next / previous search match (normal/insert) | F3 / Shift+F3 | F3 / Shift+F3 | n / N |
-| Select word, then next match | Cmd+D, repeated | Ctrl+D, repeated | Space m n |
-| Select every occurrence | Cmd+Shift+L | Ctrl+Shift+L | Space m a or F7 |
-| Undo / redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Y | u / Ctrl+R |
-| Move line or selection up / down | Option+Up / Option+Down | Alt+Up / Alt+Down | `:move -2` / `:move +1` in normal mode |
-| Save | Cmd+S | Ctrl+S | Space s |
-| Close current tab | Cmd+W | Ctrl+W | Space x |
-| Next / previous tab | Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab | Tab / Shift+Tab in normal mode, or F8 / Shift+F8 |
-| Git changes and diffs | Ctrl+Shift+G or Cmd+Shift+G | Ctrl+Shift+G | Space g g or F6 |
-| Project explorer | Cmd+Shift+E | Ctrl+Shift+E | Space e |
-| Toggle reusable terminal | Ctrl+æ | Ctrl+æ | Space t t |
-| Look up a shortcut | Space f k | Space f k | Pause after Space for the menu |
+| Change | `ct,` up to the comma | `ci"` inside quotes | `cc` |
+| Delete | `df,` through the comma | `daw` a word with adjacent space | `dd` |
+| Yank (copy) | `y$` to the end of the line | `yi(` inside parentheses | `yy` |
+| Indent | `>j` this line and the next | `>ip` the paragraph | `>>` |
+| Reindent | `=G` to the end of the file | `=ip` the paragraph | `==` |
 
-Ctrl+Tab cycles tabs in display order; it is not VS Code's recently-used-file
-switcher. Use Space b for the alternate buffer and Space f b for a buffer picker.
-The command palette lists Neovim Ex commands; Space f k searches mapped actions.
-
-**Terminal forwarding matters.** Cmd (`<D-...>` in Lua), Ctrl+Tab,
-Ctrl+Shift+letters, and Ctrl+æ work only if the terminal or GUI sends them to
-Neovim. A Lua mapping cannot override a shortcut captured by the terminal.
-macOS Terminal may use Cmd+P for printing and Cmd+W for closing its window;
-Windows Terminal captures some Ctrl shortcuts. Use the Space alternatives
-without changing terminal settings. A GUI such as Neovide can forward Command
-keys; modern terminals may need their own key/protocol configuration.
-
-Keep Option available for typing Danish-layout programming symbols. Do not
-turn both Option keys into Alt/Meta merely to make editor shortcuts work.
-No required shortcut uses Option/AltGr, brackets, or Ctrl plus a Danish letter;
-Ctrl+æ is an optional alias. Plain æ, ø, and å remain ordinary text.
-On laptop keyboards, function keys may require Fn.
-
-Option+Up and Option+Down move lines only if the terminal sends Option as Alt.
-In Ghostty, `macos-option-as-alt = left` turns the left Option key into Alt and
-keeps the right one for Danish symbols. Moving stops at the first and last line,
-and Neovim stays in the mode you were in, so you can keep typing or keep the
-selection and move it again.
-
-Only in VS Code Ctrl style: Ctrl+W replaces the window prefix, Ctrl+D/F replace
-scrolling, Ctrl+Z undoes instead of suspending, and insert-mode Ctrl+P opens
-files instead of completion. Split navigation remains on Ctrl+H/J/K/L and
-Space w. Insert-mode Find leaves insert mode to search.
-
-### Which habits to keep
-
-Use a hybrid. File pickers, project search, Git, an explorer, and a terminal are
-application actions: familiar aliases are useful. For editing, learn the small
-native vocabulary that composes well:
-
-- `/text`, Enter, `n` / `N`: search and move between matches.
-- `ciw`: change the word under the cursor; `.` repeats an edit.
-- `/text`, Enter, `cgn`, replacement, Escape, then `.`: change successive search
-  matches. Use `n` to skip one. This is sequential editing, not multiple cursors.
-- Space r n: language-server rename for a code symbol (when a server is attached).
-- `:%s/old/new/gc`: replace text throughout the file, confirming each match.
-
-Keep multicursors for arbitrary repeated text. Prefer semantic rename for code
-symbols when available. The Space menus are this configuration's shortcuts;
-Neovim itself supplies `/`, `n`, `ciw`, `cgn`, `.`, and `:s`. There are common fast
-workflows, but they usually use consecutive keys in normal mode instead of chords.
-
-Sources: [Neovim key notation](https://neovim.io/doc/user/intro/#key-notation),
-[terminal input](https://neovim.io/doc/user/tui/#tui-input),
-[search selections](https://neovim.io/doc/user/visual/#gn),
-[Neovide Command keys](https://neovide.dev/faq.html), and
-[Option handling](https://ghostty.org/docs/config/reference#macos-option-as-alt).
-
-### Search
-
-Cmd+F (Ctrl+F in VS Code style) opens a highlighted, literal search. Type text and press Enter, then use
-F3 and Shift+F3 to move between matches. Escape clears highlights in normal mode.
-The search uses Vim's very-nomagic mode: escape a literal slash or backslash.
-The ordinary / command remains available for regular expressions.
-
-F4 searches the current file's Git project, including when Neovim started in a
-subdirectory. Without a Git root, it searches Neovim's working directory.
-Project search treats the query as literal text and respects .gitignore.
-Search is case-insensitive unless the query contains an uppercase letter.
-
-### Multiple selections
-
-1. Put the cursor on a word and press Cmd+D (Ctrl+D in VS Code style) to select it.
-2. Press the same shortcut again to add the next occurrence. F7 selects every occurrence.
-   You can also select a phrase with v before adding matches.
-3. Press c, type the replacement, then press Escape to finish typing.
-4. Press Escape again to clear the extra cursors. Cmd+Z, Ctrl+Z in VS Code style, or normal-mode u undoes the edit.
-
-Space m s skips an occurrence. Space m j and Space m k add cursors below and
-above (and accept a count, e.g. `9` then Space m j). With lines selected in
-visual mode (`v`, `V`, or `Ctrl+V`), `I` inserts at the start of each line and
-`A` appends at the end of each line. Space m c clears extra cursors.
-
-### Telescope
-
-For file pickers, project search, buffers, recent files, and Git status:
-
-- Enter or Ctrl+T opens the selected result in a tab, in either picker mode.
-- An empty tab is reused for the first file.
-- Ctrl+O opens the selected file in the current tab.
-- Ctrl+V opens a vertical split. Ctrl+X opens a horizontal split.
-- Ctrl+J/K or arrow keys move through results.
-- Escape leaves the input field. A second Escape closes the picker.
-
-In-file line search, help, commands, and shortcut pickers keep their normal
-Enter action. Searching inside a file does not create another tab.
-
-### Tabs and unsaved changes
-
-Cmd+W (Ctrl+W in VS Code style) refuses to close a tab containing unsaved changes. Save the affected
-buffers first. Closing the last tab leaves an empty tab with Neovim still open.
-Tabs are views: closing a tab can leave its saved buffers in Space f b.
-
-- Space t n: new empty tab.
-- Space t x: close current tab.
-- Space t o: close all other tabs. Hidden buffers remain available in Space f b.
-- Tab / Shift+Tab: next / previous tab in normal mode. Insert-mode Tab still indents.
-
-### Git changes
-
-F6 lists staged, unstaged, and untracked files with a diff preview.
-Enter opens the selected file in a tab. In this Git picker, Tab toggles staging
-for the selected file, following Telescope's default behavior.
-
-- Space g h: preview the change under the cursor.
-- Space g n / Space g p: next / previous change.
-- Gutter signs show changed lines in Git-tracked files.
-
-### Stage, commit, and review history with Fugitive
-
-[vim-fugitive](https://github.com/tpope/vim-fugitive) adds the `:Git` command.
-`:Git` runs any Git command inside Neovim, such as `:Git push`, `:Git pull`,
-or `:Git switch -c new-branch`. The Space g keys open the views you use most:
+Use `i` for the contents and `a` to include the surrounding characters. In `print("hello")`, put the cursor on `hello`. Type `ci"` to keep the quotes or `ca"` to replace them too. Try `di(` to leave `print()`.
 
 | Keys | Action |
 | --- | --- |
-| Space g s | Open the Git status window below the file |
-| Space g c | Commit the staged changes |
-| Space g d | Compare this file with its staged version, side by side |
-| Space g b | Show the commit that last changed each line |
-| Space g l | List the commits that changed this file |
+| `i`, `a`, `I`, `A` | Insert before or after the cursor, before the first nonblank character or at the end of the line |
+| `o`, `O`, `gi` | Open a line below or above, or resume typing at the last insertion point in this file |
+| `x`, `rX`, `~` | Delete a character, replace it with X or toggle its case |
+| `D`, `C` | Delete or change to the end of the line |
+| `3dd`, `2dw` | Delete three lines or two words |
+| `ddp`, `:move -2`, `:move +1` | Swap this line with the next, move it up or move it down |
+| `J`, `gJ` | Join the next line with or without inserting a space |
+| `u`, `Ctrl+R`, `.` | Undo, redo, repeat the last change |
+| In Insert mode, `Ctrl+W`, `Ctrl+P`, `Ctrl+N` | Delete the previous word, complete from earlier or later text |
 
-To commit a change:
+### Edit several lines
 
-1. Press Space g s. The status window lists untracked, unstaged, and staged files.
-2. Move to a file and press `s` to stage it. `u` unstages it, and `-` toggles
-   between the two. `=` shows the file's changes inline, and a second `=` hides them.
-3. Press `cc` in the status window, or Space g c anywhere. The commit message
-   opens in a split.
-4. Type the message, press Space s to save it, then press Space q to close the
-   window. Closing the saved message makes the commit. If you close the message
-   without saving, Git cancels the commit and your changes stay staged.
+Use `v` for characters, `V` for lines and `Ctrl+V` for a rectangular block. Press `o` to move the other end of the selection. Press `gv` to reselect it.
 
-Press `g?` in any Fugitive window to see its keys, and `gq` to close it. In the
-history and blame windows, Enter opens the commit under the cursor.
+- Prefix three lines with `# `. Start on the first line and type `0`, `Ctrl+V`, `2j`, `I`, then `# ` and `Esc`. The other lines update when you leave Insert mode.
+- Append a comma to three lines of different lengths. Type `0`, `Ctrl+V`, `2j$`, `A`, then `,` and `Esc`.
+- Move three lines below the following line. Type `V2j`, then `:move '>+1`. Neovim supplies the selection range after you press `:`.
 
-Space g d puts the staged version on the left and your file on the right.
-If nothing is staged, the left side matches the last commit. The cursor starts
-on the left side. Press Space w x there to close it and go back to your file.
+### Record a macro
 
-Push and pull have no Space shortcut, because Space g P would be one Shift away
-from Space g p. Type `:Git push` or `:Git pull` instead.
+Turn three lines of names into quoted strings. Start on the first line.
 
-F6 and Space g s both list changed files. Use F6 to preview diffs and open
-files in tabs. Use Space g s to stage and commit.
+1. Press `qa` to record into register `a`.
+2. Type `I"`, `Esc`, `A"`, `Esc`, then `j` to move down.
+3. Press `q` to stop recording. Type `2@a` to run the macro on the next two lines.
 
-### Other Space menus
+Use `@@` to replay the last macro. Inspect the recording with `:reg a`.
+
+## Search and replace
 
 | Keys | Action |
 | --- | --- |
-| Space e | Toggle the built-in netrw project explorer |
-| Space y y | Open Yazi at the current file, as described in "Browse files with Yazi" |
-| Space f a | Find files including hidden and gitignored files, such as `.env` |
-| Space f b | Find open buffers |
-| Space f h | Search help |
-| Space f m | Format with the attached language server |
-| Space b | Switch to the previous buffer |
-| Space q / Space q a | Quit window / quit all, with confirmation for unsaved work |
-| Space r | Source init.lua again |
-| Space u n | Toggle relative line numbers |
-| Space w v / Space w h | Vertical / horizontal split |
-| Space w x / Space w o | Close split / close other splits |
-| Ctrl+arrow keys | Resize splits |
-| Space t t | Show/hide the same terminal shell |
-| Space t v / Space t s | Vertical / horizontal terminal |
-| Ctrl+G in a terminal buffer | Leave terminal input mode |
+| `/name`, `?name` | Search forward or backward. A capital letter makes the search case-sensitive |
+| `/\Vfile.txt` | Find a literal dot. Escape a slash or backslash with `\` |
+| `*`, `#` | Find the next or previous occurrence of the whole word under the cursor |
+| `n`, `N` | Repeat the search in the same or opposite direction |
+| `Esc` in Normal mode | Clear highlights and keep the search for `n` |
+| `:s/old/new/g` | Replace all matches on this line |
+| `:%s/old/new/gc` | Confirm each match in the file. Press `y`, `n`, `a` or `q` for yes, no, all or quit |
+| `:'<,'>s/old/new/g` | Replace on the selected lines. Select with `V`, then press `:` and type `s/old/new/g` |
+| `:g/^DEBUG/d` | Delete every line that starts with `DEBUG` |
 
-Format moved from Space f to Space f m. Relative numbers moved from Space t
-to Space u n. Splits moved from Space s v/h/x/o to Space w v/h/x/o.
-These changes let file, tab, and save shortcuts respond without prefix conflicts.
-Terminal mode also accepts Ctrl+Space to return to normal mode when forwarded.
+To change a few occurrences, search with `/customer`. At the first match you want, type `cgnclient` and press `Esc`. Press `.` to change the next match. To choose a later match, press `n` until the cursor is on it, then press `.`. For a code symbol, try `grn` first.
 
-### Explorer and terminal
+## Copy and paste
 
-Space e opens a project tree using Neovim's built-in netrw. Enter expands a
-folder or opens a file in the editor window next to the sidebar. The sidebar
-stays open and keeps its expanded folders. Repeat Space e to hide it.
-
-Space t t opens a bottom terminal, hides it, or shows the same running shell.
-Ctrl+æ performs the same action, including from terminal input, when forwarded.
-The portable way to hide it while typing shell commands is Ctrl+G, then Space t t.
-macOS uses executable `$SHELL` (normally zsh), then zsh/bash/sh fallbacks;
-Windows uses pwsh, powershell, then cmd.exe. An exited toggle shell is recreated
-on the next open. Space t v and Space t s still create independent terminals.
-
-### Browse files with Yazi
-
-[Yazi](https://yazi-rs.github.io) is a file manager that runs in the terminal.
-[yazi.nvim](https://github.com/mikavilpas/yazi.nvim) opens it in a floating
-window over your files. Use it the way you use VS Code's Explorer: find a file,
-preview it, open it, or rename, copy, move and delete files. Yazi itself must be
-installed, as listed under Dependencies.
+Use Vim registers for edits inside Neovim. Ordinary deletes and changes leave the system clipboard alone.
 
 | Keys | Action |
 | --- | --- |
-| Space y y | Open Yazi with the current file under the cursor |
-| Space y p | Open Yazi at the project root, the same folder F4 searches |
-| Space y r | Open Yazi again at the file you last had under the cursor |
+| `yy`, `yiw`, `p`, `P` | Yank a line or word, paste after or before the cursor |
+| `"0p` | Paste the last ordinary yank, even after a delete |
+| `"ayy`, `"ap` | Copy a line into register `a` and paste from it |
+| `"_diw` | Delete a word without changing your registers |
+| `:reg` | Inspect registers |
+| `Space y y`, `Space y i w` | Copy a line or word to the system clipboard. Equivalent to `"+yy` and `"+yiw` |
+| `Space y` in Visual mode | Copy the selection to the system clipboard |
+| `Space p` | Paste the system clipboard after the cursor. In Visual mode, replace the selection |
 
-In Yazi, `j` and `k` move down and up, `l` goes into a folder, and `h` goes up
-to the parent folder. Press Enter on a file to open it. Enter works the way it
-does in Telescope: the file opens in a new tab, or in the current tab when that
-tab is empty. To open several files, select each with Space, then press Enter.
-Each file opens in its own tab. Press `q` to close Yazi without opening anything.
+To replace a word with one you copied earlier, yank with `yiw`, move to the target, then type `viw"0p`.
 
-Go into folders with `l` or the Right arrow. Yazi's own Enter picks the folder
-and closes Yazi without opening anything. The dotfiles repository maps Enter to
-go into folders, so there Enter works too.
+## Find files and switch buffers
 
-yazi.nvim adds these keys. They work only while Yazi is open in Neovim:
+A buffer holds the text of a file. A window shows one buffer at a time. Open a second file with `Space f f` and Enter. Press `Space b` to return to the first file. Its unsaved edits stay in memory.
 
 | Keys | Action |
 | --- | --- |
-| Ctrl+T | Open the file in a new tab |
-| Ctrl+V / Ctrl+X | Open the file in a vertical / horizontal split |
-| Ctrl+S | Search the text of the files in Yazi's folder with Telescope. With files selected, search only those |
-| Ctrl+Y | Copy the file's path relative to the project root, like VS Code's Copy Relative Path. Files outside the project keep their full path |
-| Ctrl+Q | Put the selected files in the quickfix list |
-| Tab | Move the cursor to the next file that is open in Neovim |
-| F1 | List these keys |
+| `Space f f`, `Space f a` | Find project files. Use the second picker to include hidden and ignored files |
+| `Space f g`, `Space f l` | Search for literal project text with ripgrep or filter lines in this buffer |
+| `Space f b`, `Space b` | Pick any listed buffer or switch to the alternate buffer in this window |
+| `Space e` | Toggle the netrw project tree. Enter expands a directory or opens a file beside the tree |
+| `:e src/main.rs` | Open a path relative to `:pwd` |
+| `:ls`, `:b main`, `:b 3` | List buffers, switch by a unique part of the name or by number |
+| `:bn`, `:bp`, `:bd` | Next buffer, previous buffer, unload the current buffer and remove it from the list |
+| `:w`, `:wa`, `:wq` | Save this file, save all changed files, save and close this window |
+| `:q`, `:qa` | Quit this window or quit Neovim. Use `Space q` or `Space q a` for confirmation prompts |
 
-Ctrl+G leaves terminal input mode, as in every terminal in this configuration.
-If Yazi stops reacting to keys, you probably pressed it. Press `i` to go back.
+Project searches start at the nearest Git root, including a submodule. Outside Git they start in Neovim's working directory. Running `nvim .` opens the file picker in the current folder.
 
-Images don't preview in Yazi inside Neovim, because Neovim's terminal can't
-draw them. Run Yazi in the shell to see them.
+### Choose where a file opens
 
-Space e and Yazi do different jobs. Space e keeps a folder tree open beside
-your code. Yazi covers the screen while you find, preview and change files,
-then gets out of the way.
+| In Telescope or Yazi | Result |
+| --- | --- |
+| Enter | Show the file in the current window |
+| `Ctrl+V` | Open a vertical split |
+| `Ctrl+X` | Open a horizontal split |
+| `Ctrl+T` | Open a new tab |
 
-### Language-server shortcuts
+In Telescope, type to filter. Use `Ctrl+J` and `Ctrl+K` to move down and up. Press `Esc` to leave the search field and `Esc` again to close the picker.
 
-When a server is attached: gd goes to definition, gD to declaration, gi to
-implementation, gr to references, and K shows documentation. Space r n renames
-a symbol, Space c a opens code actions, and Space d shows diagnostics.
-[d and ]d remain available for previous and next diagnostics.
+## Arrange windows and tabs
 
-## Validation
+Use a split to compare two files. Use a tab to keep a separate window layout. For example, put the implementation and tests side by side in one tab and open documentation in another. The tab bar appears when you have more than one tab.
 
-After installing plugins, run from this repository:
+| Native keys | Shortcut | Action |
+| --- | --- | --- |
+| `Ctrl+W v`, `Ctrl+W s` | `Space w v`, `Space w h` | Split to the right or below |
+| `Ctrl+W` then `h`, `j`, `k` or `l` | `Ctrl+H`, `Ctrl+J`, `Ctrl+K`, `Ctrl+L` | Move left, down, up or right |
+| `Ctrl+W c`, `Ctrl+W o` | `Space w x`, `Space w o` | Close this split or keep only this window |
+| `Ctrl+W =` | | Equalize split sizes |
+| | Ctrl + arrow key | Adjust height or width by two rows or columns |
+| `:tabnew`, `:tabclose`, `:tabonly` | `Space t n`, `Space t x`, `Space t o` | New tab, close this tab, keep only this tab |
+| `gt`, `gT`, `3gt` | | Next tab, previous tab, tab three |
+
+Closing a tab can leave modified buffers hidden. Check `:ls` for `+` beside unsaved buffers. Use `:wa` to save them. Use `:q` to exit the last window.
+
+## Work through search results
+
+The quickfix list keeps a set of file locations so you can visit each one without rerunning the search.
+
+1. Press `Space f g` and type `TODO`. Press `Ctrl+Q` in Telescope to send the results to quickfix.
+2. Press Enter on a result. Use `:cnext` and `:cprev` to move through the list.
+3. Use `:cclose` to hide the list and `:copen` to reopen it. Use `:colder` to revisit the previous list.
+
+To build a list from the command line, run `:vimgrep /TODO/gj **/*.lua`, then `:copen`. To run a command once per file in the list, use `:cfdo`. For example, `:cfdo %s/TODO/FIXME/ge` changes every `TODO` in those files. Review the modified buffers before saving.
+
+## Navigate code
+
+Mason installs Pyright for Python and rust-analyzer for Rust. Open a source file and run `:checkhealth vim.lsp` to check which server attached. Available actions depend on the server.
+
+| Keys | Action |
+| --- | --- |
+| `gd`, `gD`, `gri` | Go to definition, declaration or implementation |
+| `grr`, `grn`, `gra` | Find references, rename a symbol or choose a code action |
+| `K`, `Ctrl+O` | Read documentation or jump back to the previous location |
+| `[d`, `]d`, `Space d` | Previous diagnostic, next diagnostic or details at the cursor |
+| `Space f m` | Format this file if the attached server supports formatting |
+
+On a Danish Mac keyboard, keep right Option available for symbols. If brackets are awkward, type `:lua vim.diagnostic.jump({count=1})` for the next diagnostic or use `:lua vim.diagnostic.setqflist()` to list diagnostics.
+
+## Review and commit changes
+
+| Keys | Action |
+| --- | --- |
+| `Space g g` | Preview changed files in Telescope. Enter opens a file. Tab toggles staging |
+| `Space g n`, `Space g p`, `Space g h` | Jump to the next or previous changed block, or preview it |
+| `Space g s` | Open Fugitive status |
+| `Space g d` | Compare this file with the staged version in a split |
+| `Space g b`, `Space g l` | Show blame or this file's history |
+| `Space g c` | Commit staged changes |
+
+In Fugitive status, press `=` to inspect a diff, `s` to stage and `u` to unstage. Press `cc` to start a commit. Write the message and run `:wq` to finish. Use `g?` for help or `gq` to close the status view. To push, run `:Git push`.
+
+## Browse files with Yazi
+
+Use `Space z z` to open Yazi at the current file, `Space z p` for the project root or `Space z r` to resume. Yazi runs in a floating terminal.
+
+| Inside Yazi | Action |
+| --- | --- |
+| `j`, `k`, `l`, `h` | Move down, up, into a folder or to its parent |
+| Enter, `q` | Open the file in this window or quit the picker |
+| Space, then Enter | Select files with Space and open the selection. For several files use `:args`, `:next` and `:previous` in Neovim |
+| `Ctrl+S`, `Ctrl+Q` | Search with Telescope or send files to quickfix |
+| `Ctrl+Y` | Copy the path relative to the project root, or the full path outside it |
+| Tab, `F1` | Cycle through open files in Yazi or list the extra keys |
+
+The [dotfiles Yazi config](https://github.com/romaklimenko/dotfiles/tree/main/yazi) also makes Enter descend into folders. If you press `Ctrl+G` inside Yazi, press `i` to resume input.
+
+## Use a terminal
+
+- Press `Space t t` to open a shell below the editor. Press `Ctrl+G` to leave terminal input, then `Space t t` to hide the shell. The same shortcut brings it back.
+- Press `Space t v` or `Space t s` for a separate shell on the right or below.
+- In the terminal window, use `i` to resume typing. `Ctrl+Space` also leaves terminal input if the terminal forwards it.
+
+## Look up a command
+
+| Keys | Action |
+| --- | --- |
+| `Space f c`, `Space f h` | Open this cheat sheet read-only or search Neovim help |
+| `Space f k`, `Space f p` | Search mapped keys or Ex commands |
+| `:help text-objects`, `:help registers`, `:help quickfix` | Open a help topic. Close it with `:q` |
+| `:verbose nmap gi` | Check where a Normal mode mapping was defined. Native commands can have no mapping |
+| `Space r` | Source `init.lua` again. Restart Neovim to pick up removed mappings or changed Lua modules |
+
+## Install and check the setup
+
+Install Neovim 0.11.3 or newer, Git, ripgrep and a C compiler. Install Yazi for the floating file manager and a Nerd Font for icons. On macOS, use `brew install neovim git ripgrep yazi` and `xcode-select --install` if you need the compiler.
+
+If you use the [dotfiles](https://github.com/romaklimenko/dotfiles) checkout, link its `nvim` directory to `~/.config/nvim`. For a standalone install on macOS or Linux, move any existing config aside before cloning.
 
 ```sh
-nvim --headless -u NONE -i NONE -l tests/keymaps.lua
-nvim --headless -u NONE -i NONE -l tests/terminal.lua
-nvim --headless -u NONE -i NONE -l tests/explorer.lua
-nvim --headless -u NONE -i NONE -l tests/workflow.lua
-nvim --headless -u NONE -i NONE -l tests/treesitter.lua
-nvim --headless -u NONE -i NONE -l tests/git.lua
-nvim --headless -u NONE -i NONE -l tests/yazi.lua
+git clone https://github.com/romaklimenko/nvim.git ~/.config/nvim
+nvim --headless "+Lazy! restore" +qa
 ```
 
-The workflow tests use a separate Neovim process and real input events. They check
-multicursor edits with Danish text, undo/redo, moving lines, literal searches,
-safe tab closing, and Telescope's Enter behavior. They do not modify user files.
-The Treesitter test parses a Markdown file with a code block, which failed on
-Neovim 0.12 before the compatibility fix.
-The Git test creates a throwaway repository and ignores your Git configuration.
-It presses the Space g keys to stage, commit, show history, blame, and diff.
-The Yazi test needs the `yazi` and `ya` commands, and skips itself without them.
-It opens a real Yazi with an empty Yazi config in a throwaway folder. It presses
-the Space y keys, and checks that Enter opens files in tabs.
-Set `NVIM_TEST_PLUGINS` to test against a different installed lazy.nvim plugin directory.
+Run `:checkhealth` for dependencies, `:Mason` for language servers and `:Lazy` for plugins. The lockfile pins plugin versions. The setup uses Carbonfox, Treesitter highlighting and persistent undo. On Linux, install a clipboard provider for your display server if `Space y` fails.
 
-The other checks cover platform/style selection, terminal reuse and shell fallbacks,
-and explorer behavior with spaces and Danish filenames. Windows shell selection
-is simulated when running on macOS; real Windows execution still needs a Windows check.
+To test from the configuration directory, run the following in a shell. The workflow test uses a private clipboard. The Yazi test needs both `yazi` and `ya` and a working local socket.
+
+```sh
+for test in tests/*.lua; do
+  nvim --headless -u NONE -i NONE -l "$test" || break
+done
+```

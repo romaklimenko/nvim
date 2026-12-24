@@ -11,15 +11,13 @@ function M.setup()
   o.splitright = true
   o.splitbelow = true
   o.signcolumn = "yes"
-  o.showtabline = 2
+  o.showtabline = 1
   o.scrolloff = 5
   o.ignorecase = true
   o.smartcase = true
   o.incsearch = true
   o.hlsearch = true
   o.undofile = true
-  o.whichwrap:append("<,>,[,],h,l")
-  o.clipboard = "unnamedplus"
   o.wrap = true
   o.linebreak = true
 

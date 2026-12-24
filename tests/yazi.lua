@@ -1,6 +1,6 @@
 -- Run from the repository: nvim --headless -u NONE -i NONE -l tests/yazi.lua
 -- NVIM_TEST_PLUGINS can point to an existing lazy.nvim plugin directory.
--- Needs the yazi and ya commands. Drives the Space y keys against a real Yazi
+-- Needs the yazi and ya commands. Drives the Space z keys against a real Yazi
 -- in a throwaway project, with an empty Yazi config.
 local repo = vim.fn.getcwd()
 local plugins = vim.env.NVIM_TEST_PLUGINS or (vim.fn.stdpath("data") .. "/lazy")
@@ -84,13 +84,13 @@ local function wait_closed(label)
 end
 
 local function test_mappings()
-  for _, key in ipairs({ " yy", " yp", " yr" }) do
+  for _, key in ipairs({ " zz", " zp", " zr" }) do
     assert(lua("return vim.fn.maparg(..., 'n', false, true).desc", { key }), key .. " is mapped")
   end
 end
 
 local function test_project_root()
-  -- Space y p opens the project root, even from a file in a subfolder.
+  -- Space z p opens the project root, even from a file in a subfolder.
   local opened = lua([[
     vim.cmd.edit("sub/c.txt")
     local yazi = require("yazi")
@@ -98,12 +98,12 @@ local function test_project_root()
     yazi.yazi = function(_, path)
       opened = path
     end
-    vim.api.nvim_feedkeys(vim.keycode(" yp"), "xt", false)
+    vim.api.nvim_feedkeys(vim.keycode(" zp"), "xt", false)
     yazi.yazi = original
     vim.cmd.enew()
     return opened
   ]])
-  equal(project, opened, "Space y p opens the project root")
+  equal(project, opened, "Space z p opens the project root")
 end
 
 local function test_relative_path()
@@ -120,7 +120,7 @@ end
 local function test_open_in_empty_tab()
   -- The tab is empty, so Enter opens the hovered file in it. Yazi lists the
   -- sub folder first; j moves down to a.txt.
-  open_yazi(" yy")
+  open_yazi(" zz")
   keys("j")
   vim.wait(300)
   keys("<CR>")
@@ -130,25 +130,47 @@ local function test_open_in_empty_tab()
   end, "Enter fills the empty tab: " .. vim.inspect(tab_files()))
 end
 
-local function test_open_selected_files_in_tabs()
-  -- Space y r resumes at a.txt. Ctrl+A selects both files, and each one opens
-  -- in a new tab, because the current tab already shows a file.
-  open_yazi(" yr")
+local function test_open_in_current_window()
+  lua("vim.api.nvim_set_current_line('unsaved')")
+  open_yazi(" zr")
+  keys("j")
+  vim.wait(300)
+  keys("<CR>")
+  wait_closed("Enter closes Yazi in an occupied window")
+  eventually(function()
+    return vim.deep_equal({ "b æøå.txt" }, tab_files())
+  end, "Enter switches files without creating a tab")
+  equal("unsaved", lua("return vim.fn.getbufline('a.txt', 1)[1]"), "Previous edits survive")
+end
+
+local function test_multiple_files()
+  open_yazi(" zr")
   keys("<C-a>")
   vim.wait(300)
   keys("<CR>")
   wait_closed("Enter closes Yazi after a selection")
   eventually(function()
-    return vim.deep_equal({ "a.txt", "a.txt", "b æøå.txt" }, tab_files())
-  end, "Each selected file opens in a new tab: " .. vim.inspect(tab_files()))
+    return lua("return vim.fn.argc() == 2")
+  end, "The selected files become the argument list")
+  equal(
+    { "a.txt", "b æøå.txt" },
+    lua([[
+    return vim.fn.sort(vim.tbl_map(function(path)
+      return vim.fn.fnamemodify(path, ":t")
+    end, vim.fn.argv()))
+  ]]),
+    "Both files are available to :next and :previous"
+  )
+  equal(1, #tab_files(), "Multiple selections stay in one window")
 end
 
-local function test_directories_are_skipped()
-  local tabs = lua([[
-    require("editor.tabs").open_file(vim.fn.getcwd() .. "/sub")
-    return #vim.api.nvim_list_tabpages()
-  ]])
-  equal(3, tabs, "A chosen folder opens no tab")
+local function test_explicit_tab()
+  open_yazi(" zz")
+  keys("<C-t>")
+  wait_closed("Ctrl+T closes Yazi")
+  eventually(function()
+    return #tab_files() == 2
+  end, "Ctrl+T requests a new tab")
 end
 
 local ok, err = xpcall(function()
@@ -182,8 +204,9 @@ local ok, err = xpcall(function()
   test_project_root()
   test_relative_path()
   test_open_in_empty_tab()
-  test_open_selected_files_in_tabs()
-  test_directories_are_skipped()
+  test_open_in_current_window()
+  test_multiple_files()
+  test_explicit_tab()
 end, debug.traceback)
 if not ok then
   io.stderr:write(lua("return vim.api.nvim_exec2('messages', { output = true }).output") .. "\n")
@@ -194,5 +217,5 @@ if not ok then
 end
 vim.fn.jobstop(child)
 vim.fn.delete(scratch, "rf")
-print("PASS: Space y keys, project root, relative paths, and Yazi opening files in tabs")
+print("PASS: Space z keys, project root, relative paths, current window, argument list and explicit tab")
 vim.cmd("qa!")
