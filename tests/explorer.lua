@@ -73,15 +73,17 @@ local ok, err = xpcall(function()
         [[
 vim.opt.rtp:prepend(%q)
 local opened = false
+package.loaded["plugins"] = { setup = function() end }
 package.loaded["telescope.builtin"] = {
   find_files = function()
     assert(vim.bo.filetype ~= "netrw", "netrw took over startup")
+    assert(vim.b.nvim_dir == nil, "nvim.dir opened behind Telescope")
+    assert(vim.fn.line("$") == 1 and vim.fn.getline(1) == "", "expected an empty background buffer")
     assert(vim.uv.fs_realpath(vim.fn.getcwd()) == vim.uv.fs_realpath(%q), "startup did not select the directory")
     opened = true
   end,
 }
-require("editor.options").setup()
-require("editor.explorer").setup()
+vim.cmd.runtime("init.lua")
 vim.defer_fn(function()
   if not opened then
     vim.cmd("cquit 1")

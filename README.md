@@ -137,7 +137,9 @@ A buffer holds the text of a file. A window shows one buffer at a time. Open a s
 | `:w`, `:wa`, `:wq` | Save this file, save all changed files, save and close this window |
 | `:q`, `:qa` | Quit this window or quit Neovim. Use `Space q` or `Space q a` for confirmation prompts |
 
-Project searches start at the nearest Git root, including a submodule. Outside Git they start in Neovim's working directory. Running `nvim .` opens the file picker in the current folder.
+Run `nvim .` to open Telescope in the current folder with a blank window behind it. Press `Esc` twice to close the picker, then `Space e` to open the project tree.
+
+Project searches start at the nearest Git root, including a submodule. Outside Git they start in Neovim's working directory.
 
 ### Choose where a file opens
 
