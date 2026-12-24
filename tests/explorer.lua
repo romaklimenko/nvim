@@ -79,7 +79,12 @@ package.loaded["telescope.builtin"] = {
     assert(vim.bo.filetype ~= "netrw", "netrw took over startup")
     assert(vim.b.nvim_dir == nil, "nvim.dir opened behind Telescope")
     assert(vim.fn.line("$") == 1 and vim.fn.getline(1) == "", "expected an empty background buffer")
+    assert(vim.api.nvim_buf_get_name(0) == "", "expected an unnamed background buffer")
+    assert(#vim.fn.getbufinfo({ buflisted = 1 }) == 1, "expected no leftover directory buffer")
     assert(vim.uv.fs_realpath(vim.fn.getcwd()) == vim.uv.fs_realpath(%q), "startup did not select the directory")
+    vim.cmd.edit(%q)
+    local listed = vim.fn.getbufinfo({ buflisted = 1 })
+    assert(#listed == 1 and vim.fn.fnamemodify(listed[1].name, ":t") == "blåbær.txt", "opening a file should reuse the startup buffer")
     opened = true
   end,
 }
@@ -92,7 +97,8 @@ vim.defer_fn(function()
 end, 100)
 ]],
         cwd,
-        root
+        root,
+        root .. "/blåbær.txt"
       ),
       "\n"
     ),

@@ -28,6 +28,10 @@ function M.setup()
       local is_directory = vim.fn.isdirectory(data.file) == 1
       if is_directory then
         vim.cmd.cd(data.file)
+        -- Replace the directory buffer with an empty unnamed buffer so Neovim
+        -- reuses it when a file is opened instead of leaving `.` in :ls.
+        vim.cmd.enew()
+        vim.cmd.bwipeout({ count = data.buf, bang = true })
         vim.defer_fn(function()
           require("telescope.builtin").find_files()
         end, 0)
