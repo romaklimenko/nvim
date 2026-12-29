@@ -6,5 +6,6 @@ vim.g.loaded_nvim_dir_plugin = 1
 
 require("plugins").setup()
 require("editor.options").setup()
+require("editor.langmap").setup()
 require("editor.explorer").setup()
 require("editor.keymaps").setup()

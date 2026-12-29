@@ -17,7 +17,7 @@ Start in Normal mode. Press `Esc` to get there. Type `Space f f` one key at a ti
 | Copy a line to the system clipboard, then paste | `Space y y`, `Space p` |
 | Open the file manager or Git status | `Space z z` or `Space g s` |
 
-[Move](#move-around-a-file) · [Edit](#build-an-edit) · [Search](#search-and-replace) · [Clipboard](#copy-and-paste) · [Files](#find-files-and-switch-buffers) · [Splits](#arrange-windows-and-tabs) · [Quickfix](#work-through-search-results) · [Code](#navigate-code) · [Git](#review-and-commit-changes) · [Yazi](#browse-files-with-yazi) · [Terminal](#use-a-terminal) · [Setup](#install-and-check-the-setup)
+[Move](#move-around-a-file) · [Edit](#build-an-edit) · [Search](#search-and-replace) · [Clipboard](#copy-and-paste) · [Files](#find-files-and-switch-buffers) · [Splits](#arrange-windows-and-tabs) · [Quickfix](#work-through-search-results) · [Code](#navigate-code) · [Git](#review-and-commit-changes) · [Yazi](#browse-files-with-yazi) · [Terminal](#use-a-terminal) · [Russian layout](#work-in-the-russian-keyboard-layout) · [Setup](#install-and-check-the-setup)
 
 ## Move around a file
 
@@ -225,6 +225,31 @@ The [dotfiles Yazi config](https://github.com/romaklimenko/dotfiles/tree/main/ya
 - Press `Space t t` to open a shell below the editor. Press `Ctrl+G` to leave terminal input, then `Space t t` to hide the shell. The same shortcut brings it back.
 - Press `Space t v` or `Space t s` for a separate shell on the right or below.
 - In the terminal window, use `i` to resume typing. `Ctrl+Space` also leaves terminal input if the terminal forwards it.
+
+## Work in the Russian keyboard layout
+
+You can leave the Russian layout on when you run a command. In Normal and Visual mode, press the same keys as in the Danish layout. Neovim reads a Cyrillic letter as the command on that key: `в` is on the `d` key, so `вв` deletes a line like `dd`.
+
+| You press, in the Russian layout | Neovim reads |
+| --- | --- |
+| `вв`, `сшц`, `нн`, `з` | `dd`, `ciw`, `yy`, `p` |
+| `Space ы`, `Space а а` | `Space s`, `Space f f` |
+| `ю`, `б`, `Б` | `.`, `,`, `;` |
+| `ё`, `Ё`, `№` (Shift+3) | `'`, `*`, `#` |
+| `Ю` | `:` |
+
+Insert mode types Russian as usual. A command that asks for a character takes it as typed: the `f` key, then `ы` jumps to the next `ы`. A search takes its text as typed too, so `/слово` finds `слово`.
+
+After `:`, Neovim reads the first word as a command name. `:ц` turns into `:w` while you type it, and `:цй` into `:wq`. The rest of the line stays as you typed it, so `:e файл.txt` opens `файл.txt`.
+
+Four things still need the Danish layout:
+
+- Symbols that both layouts type, on different keys: `/`, `?`, `$`, `%`, `(`, `)`, `[`, `]`, `{` and `}`. The trap is Shift+7. It types `/` in the Danish layout and `.` in the Russian one, so in Normal mode it repeats your last change. Press `u` to undo that. In the Russian layout, `/` is the key to the right of `ю`.
+- Latin text after the first word of a `:` command, such as the option in `:set number` and the flag in `:s/old/new/g`. With the flag typed as `п`, Neovim reports `E488: Trailing characters`.
+- The answer to a question. `Space q` on a changed file asks `[Y]es, (N)o, (C)ancel`, and Neovim reads only those Latin letters.
+- Yazi, which runs in its own terminal and reads its own keys.
+
+The setting behind this is `'langmap'` in `lua/editor/langmap.lua`. The pairs follow the macOS layouts named Danish and Russian. Run `:help langmap` for the details.
 
 ## Look up a command
 

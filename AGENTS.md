@@ -3,11 +3,11 @@
 This file provides guidance to agents when working with code in this repository.
 
 ## Overview
-Minimal Neovim configuration for Danish keyboards on Mac and Windows/Linux PCs. Cross-platform: macOS (`~/.config/nvim`), Windows (`%LOCALAPPDATA%\nvim`) and Linux/WSL (`~/.config/nvim`). All keymaps avoid awkward chords on Danish layout.
+Minimal Neovim configuration for Danish keyboards on Mac and Windows/Linux PCs. Cross-platform: macOS (`~/.config/nvim`), Windows (`%LOCALAPPDATA%\nvim`) and Linux/WSL (`~/.config/nvim`). All keymaps avoid awkward chords on Danish layout. Normal mode commands also work in the Russian layout, through `'langmap'`.
 
 ## Architecture
 - **Entry**: `init.lua` sets leader and loads modules from `lua/`
-- **Modules**: `lua/editor/options.lua` (settings), `lua/editor/keymaps.lua` (bindings), `lua/editor/terminal.lua` (cross-platform shell spawning), `lua/editor/explorer.lua` (netrw sidebar). Telescope and Yazi use their default file openers.
+- **Modules**: `lua/editor/options.lua` (settings), `lua/editor/keymaps.lua` (bindings), `lua/editor/terminal.lua` (cross-platform shell spawning), `lua/editor/explorer.lua` (netrw sidebar), `lua/editor/langmap.lua` (Russian layout: `'langmap'` and command names after `:`). Telescope and Yazi use their default file openers.
 - **Pattern**: All modules export `M.setup()` called from `init.lua` via `require("module.path").setup()`
 
 ### Terminal System
@@ -37,5 +37,6 @@ Minimal Neovim configuration for Danish keyboards on Mac and Windows/Linux PCs. 
 ## Key Constraints
 - Keep mappings reachable on Danish layout (avoid awkward chords)
 - README hotkeys must stay in sync with `lua/editor/keymaps.lua`
+- A mapping on a letter key works in the Russian layout through `'langmap'`. A mapping on a symbol that both layouts type, such as `/` or `[`, does not
 - Leader is `<Space>`; terminal escape is `<C-g>` (not `<C-\><C-n>`)
 - **IMPORTANT**: Always update README.md when making configuration changes (LSP servers, plugins, keymaps, etc.)
