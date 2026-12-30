@@ -180,7 +180,7 @@ To build a list from the command line, run `:vimgrep /TODO/gj **/*.lua`, then `:
 
 ## Navigate code
 
-Mason installs Pyright for Python and rust-analyzer for Rust. Open a source file and run `:checkhealth vim.lsp` to check which server attached. Available actions depend on the server.
+Mason installs Pyright for Python, rust-analyzer for Rust and TypeScript Language Server (`ts_ls`) for TypeScript and JavaScript. Any other server installed via `:Mason` is enabled automatically. Open a source file and run `:checkhealth vim.lsp` to check which server attached. Available actions depend on the server.
 
 | Keys | Action |
 | --- | --- |

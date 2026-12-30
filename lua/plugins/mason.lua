@@ -57,8 +57,9 @@ return {
         ensure_installed = {
           "pyright", -- Python
           "rust_analyzer", -- Rust
+          "ts_ls", -- TypeScript and JavaScript
         },
-        automatic_enable = { "pyright", "rust_analyzer" },
+        automatic_enable = true,
       })
     end,
   },
